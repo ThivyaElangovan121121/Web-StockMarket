@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charts & Technical Analysis - Advanced Stock Market Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .charts-header {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stock-selector {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .stock-input {
+            padding: 0.75rem;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            min-width: 200px;
+        }
+        
+        .load-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .stock-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        
+        .stock-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+        
+        .stock-change {
+            font-size: 1rem;
+            margin-top: 0.25rem;
+        }
+        
+        .charts-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+        }
+        
+        .main-chart-area {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .chart-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .chart-title {
+            font-size: 1.5rem;
+            color: #333;
+        }
+        
+        .chart-options {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .chart-btn {
+            background: #f8f9fa;
+            border: 1px solid #e1e8ed;
+            color: #333;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .chart-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .chart-container {
+            height: 400px;
+            position: relative;
+        }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .sidebar-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .sidebar-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .indicators-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .indicator-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+        
+        .indicator-name {
+            font-weight: 500;
+        }
+        
+        .indicator-value {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .indicator-toggle {
+            margin-left: auto;
+            margin-right: 0.5rem;
+        }
+        
+        .key-levels {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .level-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .level-type {
+            font-weight: 500;
+            color: #666;
+        }
+        
+        .level-price {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .analysis-section {
+            background: #f0f8ff;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #b3d9ff;
+        }
+        
+        .analysis-title {
+            font-weight: 600;
+            color: #2c5aa0;
+            margin-bottom: 0.5rem;
+        }
+        
+        .analysis-text {
+            color: #333;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+        
+        .positive { color: #27ae60; }
+        .negative { color: #e74c3c; }
+        
+        @media (max-width: 1024px) {
+            .charts-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+            
+            .stock-selector {
+                justify-content: center;
+            }
+            
+            .stock-info {
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">📈 Stock Market Pro</div>
+            <ul class="nav-links">
+                <li><a href="/">📊 Dashboard</a></li>
+                <li><a href="/screener">🔍 Screener</a></li>
+                <li><a href="/charts" class="active">📈 Charts</a></li>
+                <li><a href="/insights">🧠 AI Insights</a></li>
+                <li><a href="/news">📰 News</a></li>
+                <li><a href="/learning">🎓 Learning</a></li>
+                <li><a href="/alerts">🚨 Alerts</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Header -->
+        <div class="charts-header">
+            <div class="stock-selector">
+                <input type="text" class="stock-input" id="symbolInput" placeholder="Enter stock symbol (e.g., AAPL, RELIANCE.NS)" value="AAPL">
+                <button class="load-btn" onclick="loadStockChart()">📈 Load Chart</button>
+            </div>
+            <div class="stock-info" id="stockInfo">
+                <div class="stock-price" id="currentPrice">$0.00</div>
+                <div class="stock-change" id="priceChange">+$0.00 (0.00%)</div>
+            </div>
+        </div>
+
+        <!-- Charts Layout -->
+        <div class="charts-layout">
+            <!-- Main Chart Area -->
+            <div class="main-chart-area">
+                <div class="chart-controls">
+                    <h2 class="chart-title" id="chartTitle">Stock Chart</h2>
+                    <div class="chart-options">
+                        <button class="chart-btn active" onclick="setChartType('line')">Line</button>
+                        <button class="chart-btn" onclick="setChartType('candlestick')">Candlestick</button>
+                        <button class="chart-btn" onclick="setChartType('volume')">Volume</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="stockChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Technical Indicators -->
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">📊 Technical Indicators</h3>
+                    <div class="indicators-list" id="indicatorsList">
+                        <div class="indicator-item">
+                            <span class="indicator-name">RSI (14)</span>
+                            <input type="checkbox" class="indicator-toggle" checked>
+                            <span class="indicator-value" id="rsiValue">65.2</span>
+                        </div>
+                        <div class="indicator-item">
+                            <span class="indicator-name">MACD</span>
+                            <input type="checkbox" class="indicator-toggle">
+                            <span class="indicator-value" id="macdValue">1.2</span>
+                        </div>
+                        <div class="indicator-item">
+                            <span class="indicator-name">SMA (20)</span>
+                            <input type="checkbox" class="indicator-toggle" checked>
+                            <span class="indicator-value" id="smaValue">$175.5</span>
+                        </div>
+                        <div class="indicator-item">
+                            <span class="indicator-name">Bollinger Bands</span>
+                            <input type="checkbox" class="indicator-toggle">
+                            <span class="indicator-value" id="bbValue">±2.1%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Levels -->
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">🎯 Key Levels</h3>
+                    <div class="key-levels" id="keyLevels">
+                        <div class="level-item">
+                            <span class="level-type">Support</span>
+                            <span class="level-price">$170.25</span>
+                        </div>
+                        <div class="level-item">
+                            <span class="level-type">Resistance</span>
+                            <span class="level-price">$180.50</span>
+                        </div>
+                        <div class="level-item">
+                            <span class="level-type">52W High</span>
+                            <span class="level-price">$198.23</span>
+                        </div>
+                        <div class="level-item">
+                            <span class="level-type">52W Low</span>
+                            <span class="level-price">$124.17</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Technical Analysis -->
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">🔍 Technical Analysis</h3>
+                    <div class="analysis-section">
+                        <div class="analysis-title">Overall Signal: BULLISH</div>
+                        <div class="analysis-text">
+                            The stock is showing strong bullish momentum with RSI above 60 and price trading above key moving averages. Volume confirmation supports the upward trend.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chart = null;
+        let currentSymbol = 'AAPL';
+        let chartData = [];
+
+        // Initialize chart
+        function initializeChart() {
+            const ctx = document.getElementById('stockChart').getContext('2d');
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Price',
+                        data: [],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            }
+                        },
+                        y: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Price ($)'
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        // Load stock chart data
+        async function loadStockChart() {
+            const symbol = document.getElementById('symbolInput').value.trim().toUpperCase();
+            if (!symbol) return;
+
+            currentSymbol = symbol;
+            
+            try {
+                // Load stock data
+                const stockResponse = await fetch(`/api/stock/${symbol}`);
+                const stockData = await stockResponse.json();
+                
+                if (stockData.success) {
+                    updateStockInfo(stockData.data);
+                }
+
+                // Load chart data
+                const chartResponse = await fetch(`/api/chart-data/${symbol}`);
+                const chartDataResponse = await chartResponse.json();
+                
+                if (chartDataResponse.success) {
+                    chartData = chartDataResponse.data;
+                    updateChart();
+                    updateTechnicalIndicators();
+                }
+            } catch (error) {
+                console.error('Error loading chart:', error);
+            }
+        }
+
+        // Update stock info display
+        function updateStockInfo(data) {
+            document.getElementById('currentPrice').textContent = `$${data.current_price_usd}`;
+            document.getElementById('chartTitle').textContent = `${data.symbol} - ${data.company_name}`;
+            
+            // Update price change (simulate for demo)
+            const change = (Math.random() - 0.5) * 10;
+            const changePercent = (change / data.current_price_usd) * 100;
+            const changeClass = change >= 0 ? 'positive' : 'negative';
+            const changeIcon = change >= 0 ? '+' : '';
+            
+            document.getElementById('priceChange').textContent = 
+                `${changeIcon}$${Math.abs(change).toFixed(2)} (${changeIcon}${Math.abs(changePercent).toFixed(2)}%)`;
+            document.getElementById('priceChange').className = `stock-change ${changeClass}`;
+        }
+
+        // Update chart with new data
+        function updateChart() {
+            if (!chart || !chartData.length) return;
+            
+            const labels = chartData.map(item => item.date);
+            const prices = chartData.map(item => item.close);
+            
+            chart.data.labels = labels;
+            chart.data.datasets[0].data = prices;
+            chart.data.datasets[0].label = currentSymbol;
+            
+            chart.update();
+        }
+
+        // Set chart type
+        function setChartType(type) {
+            // Update active button
+            document.querySelectorAll('.chart-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (!chart) return;
+            
+            switch(type) {
+                case 'line':
+                    chart.config.type = 'line';
+                    chart.data.datasets[0].fill = true;
+                    break;
+                case 'candlestick':
+                    // Simulate candlestick with bar chart
+                    chart.config.type = 'bar';
+                    chart.data.datasets[0].fill = false;
+                    break;
+                case 'volume':
+                    updateVolumeChart();
+                    return;
+            }
+            
+            chart.update();
+        }
+
+        // Update volume chart
+        function updateVolumeChart() {
+            if (!chartData.length) return;
+            
+            chart.config.type = 'bar';
+            chart.data.datasets[0].data = chartData.map(item => item.volume);
+            chart.data.datasets[0].backgroundColor = 'rgba(102, 126, 234, 0.7)';
+            chart.data.datasets[0].label = 'Volume';
+            chart.options.scales.y.title.text = 'Volume';
+            chart.update();
+        }
+
+        // Update technical indicators
+        function updateTechnicalIndicators() {
+            // Simulate technical indicator values
+            document.getElementById('rsiValue').textContent = (Math.random() * 40 + 30).toFixed(1);
+            document.getElementById('macdValue').textContent = (Math.random() * 4 - 2).toFixed(2);
+            document.getElementById('smaValue').textContent = `$${(Math.random() * 20 + 170).toFixed(2)}`;
+            document.getElementById('bbValue').textContent = `±${(Math.random() * 3 + 1).toFixed(1)}%`;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeChart();
+            loadStockChart();
+        });
+
+        // Allow Enter key in input
+        document.getElementById('symbolInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loadStockChart();
+            }
+        });
+    </script>
+</body>
+</html> 

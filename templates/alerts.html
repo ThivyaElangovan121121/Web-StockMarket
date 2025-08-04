@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Alerts - Advanced Stock Market Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; }
+        .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem 2rem; }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; }
+        .nav-brand { font-size: 1.5rem; font-weight: bold; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; }
+        .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .alerts-header { background: white; border-radius: 12px; padding: 2rem; margin-bottom: 2rem; text-align: center; }
+        .alerts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .alert-card { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #333; }
+        .form-input { width: 100%; padding: 0.75rem; border: 2px solid #e1e8ed; border-radius: 8px; font-size: 1rem; }
+        .form-input:focus { outline: none; border-color: #667eea; }
+        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+        .alert-item { background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid #667eea; }
+        .alert-item.inactive { opacity: 0.6; border-left-color: #bdc3c7; }
+        .alert-symbol { font-weight: bold; color: #333; margin-bottom: 0.5rem; }
+        .alert-thresholds { color: #666; margin-bottom: 0.5rem; }
+        .alert-actions { display: flex; gap: 0.5rem; }
+        .alert-actions button { padding: 0.5rem 1rem; font-size: 0.9rem; }
+        .telegram-setup { background: linear-gradient(135deg, #0088cc 0%, #006bb3 100%); color: white; border-radius: 12px; padding: 2rem; margin-bottom: 2rem; }
+        .history-item { padding: 1rem; border-bottom: 1px solid #e1e8ed; }
+        .history-item:last-child { border-bottom: none; }
+        .history-time { color: #666; font-size: 0.9rem; }
+        .history-message { margin-top: 0.5rem; }
+        .loading { text-align: center; padding: 2rem; color: #666; }
+        .success-msg { background: #d4edda; color: #155724; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+        .error-msg { background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+        .status-active { color: #27ae60; font-weight: bold; }
+        .status-inactive { color: #e74c3c; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">📈 Stock Market Pro</div>
+            <ul class="nav-links">
+                <li><a href="/">📊 Dashboard</a></li>
+                <li><a href="/screener">🔍 Screener</a></li>
+                <li><a href="/charts">📈 Charts</a></li>
+                <li><a href="/insights">🧠 AI Insights</a></li>
+                <li><a href="/news">📰 News</a></li>
+                <li><a href="/learning">🎓 Learning</a></li>
+                <li><a href="/alerts" class="active">🚨 Alerts</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="alerts-header">
+            <h1>🚨 Price Alert System</h1>
+            <p>Set price thresholds and get instant Telegram notifications when stocks hit your targets</p>
+        </div>
+
+        <!-- Telegram Group Setup -->
+        <div class="telegram-setup">
+            <h2>📱 Telegram Group Alert Setup</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-top: 1rem;">
+                <div>
+                    <h3>1️⃣ Create Telegram Bot</h3>
+                    <p>• Open Telegram and search for @BotFather</p>
+                    <p>• Send <code>/newbot</code> command</p>
+                    <p>• Choose a name (e.g., "Stock Alerts Bot")</p>
+                    <p>• Choose username ending with 'bot'</p>
+                    <p>• Copy the Bot Token</p>
+                </div>
+                <div>
+                    <h3>2️⃣ Setup Group</h3>
+                    <p>• Create a new Telegram group</p>
+                    <p>• Add your bot to the group</p>
+                    <p>• Make the bot an admin (optional)</p>
+                    <p>• Send any message in the group</p>
+                </div>
+                <div>
+                    <h3>3️⃣ Get Group Chat ID</h3>
+                    <p>• Visit: <code>https://api.telegram.org/bot[BOT_TOKEN]/getUpdates</code></p>
+                    <p>• Look for "chat":{"id":<strong>-1001234567890</strong>}</p>
+                    <p>• Copy the negative number (group ID)</p>
+                    <p>• Group IDs always start with <code>-100</code></p>
+                </div>
+            </div>
+            <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                <p><strong>Configuration:</strong> Update lines 17-18 in advanced_web_app.py:</p>
+                <code style="background: rgba(0,0,0,0.3); padding: 0.5rem; border-radius: 4px; display: block; margin: 0.5rem 0;">
+                self.telegram_bot_token = "123456789:ABCdefGHIjklMNOpqrsTUVwxyz"<br>
+                self.telegram_chat_id = "-1001234567890"  # Negative number for groups
+                </code>
+                <p><strong>Then restart the application.</strong></p>
+                <button class="btn btn-warning" onclick="testTelegram()" style="margin-top: 1rem;">🧪 Test Group Alert</button>
+            </div>
+        </div>
+
+        <div class="alerts-grid">
+            <!-- Add New Alert -->
+            <div class="alert-card">
+                <h2>➕ Add New Alert</h2>
+                <form id="alertForm">
+                    <div class="form-group">
+                        <label for="symbol">Stock Symbol</label>
+                        <input type="text" id="symbol" class="form-input" placeholder="e.g., AAPL, TCS.NS, RELIANCE.NS" required>
+                        <small style="color: #666;">Use .NS for NSE stocks, .BO for BSE stocks</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="upperThreshold">Upper Threshold (Optional)</label>
+                        <input type="number" id="upperThreshold" class="form-input" step="0.01" placeholder="Alert when price goes above">
+                    </div>
+                    <div class="form-group">
+                        <label for="lowerThreshold">Lower Threshold (Optional)</label>
+                        <input type="number" id="lowerThreshold" class="form-input" step="0.01" placeholder="Alert when price goes below">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">🚨 Create Alert</button>
+                </form>
+            </div>
+
+            <!-- Active Alerts -->
+            <div class="alert-card">
+                <h2>📋 Active Alerts</h2>
+                <div id="alertsList">
+                    <div class="loading">Loading alerts...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert History -->
+        <div class="alert-card">
+            <h2>📜 Alert History</h2>
+            <div id="alertHistory">
+                <div class="loading">Loading history...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let alerts = [];
+        let history = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAlerts();
+            loadHistory();
+            
+            document.getElementById('alertForm').addEventListener('submit', addAlert);
+        });
+
+        async function loadAlerts() {
+            try {
+                const response = await fetch('/api/alerts');
+                const data = await response.json();
+                
+                if (data.success) {
+                    alerts = data.alerts;
+                    displayAlerts();
+                } else {
+                    showError('Failed to load alerts');
+                }
+            } catch (error) {
+                showError('Error loading alerts: ' + error.message);
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/alert-history');
+                const data = await response.json();
+                
+                if (data.success) {
+                    history = data.history;
+                    displayHistory();
+                } else {
+                    showError('Failed to load history');
+                }
+            } catch (error) {
+                showError('Error loading history: ' + error.message);
+            }
+        }
+
+        function displayAlerts() {
+            const container = document.getElementById('alertsList');
+            
+            if (alerts.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">No alerts configured yet</p>';
+                return;
+            }
+
+            container.innerHTML = alerts.map(alert => `
+                <div class="alert-item ${alert.is_active ? '' : 'inactive'}">
+                    <div class="alert-symbol">
+                        ${alert.symbol} 
+                        <span class="${alert.is_active ? 'status-active' : 'status-inactive'}">
+                            ${alert.is_active ? '● ACTIVE' : '● PAUSED'}
+                        </span>
+                    </div>
+                    <div class="alert-thresholds">
+                        ${alert.upper_threshold ? `🔺 Above: $${alert.upper_threshold}` : ''}
+                        ${alert.upper_threshold && alert.lower_threshold ? ' | ' : ''}
+                        ${alert.lower_threshold ? `🔻 Below: $${alert.lower_threshold}` : ''}
+                    </div>
+                    <div style="font-size: 0.9rem; color: #888;">
+                        Created: ${new Date(alert.created_at).toLocaleString()}
+                        ${alert.last_triggered ? `| Last triggered: ${new Date(alert.last_triggered).toLocaleString()}` : ''}
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn ${alert.is_active ? 'btn-warning' : 'btn-success'}" onclick="toggleAlert(${alert.id})">
+                            ${alert.is_active ? '⏸️ Pause' : '▶️ Resume'}
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteAlert(${alert.id})">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayHistory() {
+            const container = document.getElementById('alertHistory');
+            
+            if (history.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">No alert history yet</p>';
+                return;
+            }
+
+            container.innerHTML = history.slice(0, 20).map(record => `
+                <div class="history-item">
+                    <div class="history-time">${new Date(record.triggered_at).toLocaleString()}</div>
+                    <div class="history-message">${record.message}</div>
+                </div>
+            `).join('');
+        }
+
+        async function addAlert(event) {
+            event.preventDefault();
+            
+            const symbol = document.getElementById('symbol').value.trim().toUpperCase();
+            const upperThreshold = document.getElementById('upperThreshold').value;
+            const lowerThreshold = document.getElementById('lowerThreshold').value;
+
+            if (!symbol) {
+                showError('Please enter a stock symbol');
+                return;
+            }
+
+            if (!upperThreshold && !lowerThreshold) {
+                showError('Please set at least one threshold (upper or lower)');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/alerts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        symbol: symbol,
+                        upper_threshold: upperThreshold || null,
+                        lower_threshold: lowerThreshold || null
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showSuccess(data.message);
+                    document.getElementById('alertForm').reset();
+                    loadAlerts();
+                } else {
+                    showError(data.error || 'Failed to create alert');
+                }
+            } catch (error) {
+                showError('Error creating alert: ' + error.message);
+            }
+        }
+
+        async function deleteAlert(alertId) {
+            if (!confirm('Are you sure you want to delete this alert?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/alerts/${alertId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showSuccess(data.message);
+                    loadAlerts();
+                } else {
+                    showError(data.error || 'Failed to delete alert');
+                }
+            } catch (error) {
+                showError('Error deleting alert: ' + error.message);
+            }
+        }
+
+        async function toggleAlert(alertId) {
+            try {
+                const response = await fetch(`/api/alerts/${alertId}/toggle`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showSuccess(data.message);
+                    loadAlerts();
+                } else {
+                    showError(data.error || 'Failed to toggle alert');
+                }
+            } catch (error) {
+                showError('Error toggling alert: ' + error.message);
+            }
+        }
+
+        async function testTelegram() {
+            try {
+                const response = await fetch('/api/test-telegram', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showSuccess(data.message);
+                } else {
+                    showError(data.error || 'Failed to send test message');
+                }
+            } catch (error) {
+                showError('Error testing Telegram: ' + error.message);
+            }
+        }
+
+        function showSuccess(message) {
+            showMessage(message, 'success');
+        }
+
+        function showError(message) {
+            showMessage(message, 'error');
+        }
+
+        function showMessage(message, type) {
+            const className = type === 'success' ? 'success-msg' : 'error-msg';
+            const messageDiv = document.createElement('div');
+            messageDiv.className = className;
+            messageDiv.textContent = message;
+            
+            document.querySelector('.container').insertBefore(messageDiv, document.querySelector('.alerts-grid'));
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+
+        // Auto-refresh alerts every 30 seconds
+        setInterval(() => {
+            loadAlerts();
+        }, 30000);
+    </script>
+</body>
+</html> 

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News & Sentiment - Advanced Stock Market Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; }
+        .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem 2rem; }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; }
+        .nav-brand { font-size: 1.5rem; font-weight: bold; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; }
+        .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .news-header { background: white; border-radius: 12px; padding: 2rem; margin-bottom: 2rem; text-align: center; }
+        .news-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+        .news-feed { background: white; border-radius: 12px; padding: 2rem; }
+        .news-item { padding: 1.5rem; border-bottom: 1px solid #e1e8ed; }
+        .news-item:last-child { border-bottom: none; }
+        .news-headline { font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem; color: #333; }
+        .news-summary { color: #666; margin-bottom: 1rem; line-height: 1.5; }
+        .news-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+        .sentiment-positive { color: #27ae60; font-weight: bold; }
+        .sentiment-negative { color: #e74c3c; font-weight: bold; }
+        .sentiment-neutral { color: #f39c12; font-weight: bold; }
+        .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+        .sidebar-card { background: white; border-radius: 12px; padding: 1.5rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">📈 Stock Market Pro</div>
+            <ul class="nav-links">
+                <li><a href="/">📊 Dashboard</a></li>
+                <li><a href="/screener">🔍 Screener</a></li>
+                <li><a href="/charts">📈 Charts</a></li>
+                <li><a href="/insights">🧠 AI Insights</a></li>
+                <li><a href="/news" class="active">📰 News</a></li>
+                <li><a href="/learning">🎓 Learning</a></li>
+                <li><a href="/alerts">🚨 Alerts</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="news-header">
+            <h1>📰 Market News & Sentiment</h1>
+            <p>Latest financial news with AI-powered sentiment analysis</p>
+        </div>
+
+        <div class="news-grid">
+            <div class="news-feed">
+                <h2>🔥 Latest News</h2>
+                <div id="newsFeed">
+                    <div class="news-item">
+                        <div class="news-headline">Tech Stocks Rally on Strong Earnings</div>
+                        <div class="news-summary">Major technology companies beat earnings expectations, driving market optimism</div>
+                        <div class="news-meta">
+                            <span>Financial Times • 2 hours ago</span>
+                            <span class="sentiment-positive">📈 POSITIVE</span>
+                        </div>
+                    </div>
+                    <div class="news-item">
+                        <div class="news-headline">Federal Reserve Signals Rate Pause</div>
+                        <div class="news-summary">Central bank hints at holding interest rates steady in upcoming meeting</div>
+                        <div class="news-meta">
+                            <span>Economic News • 4 hours ago</span>
+                            <span class="sentiment-positive">📈 POSITIVE</span>
+                        </div>
+                    </div>
+                    <div class="news-item">
+                        <div class="news-headline">Oil Prices Surge on Supply Concerns</div>
+                        <div class="news-summary">Energy sector stocks gain as crude oil prices rise on geopolitical tensions</div>
+                        <div class="news-meta">
+                            <span>Market Watch • 6 hours ago</span>
+                            <span class="sentiment-neutral">➡️ NEUTRAL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="sidebar-card">
+                    <h3>📊 Sentiment Summary</h3>
+                    <div style="margin-top: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Positive</span><span class="sentiment-positive">68%</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Neutral</span><span class="sentiment-neutral">22%</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Negative</span><span class="sentiment-negative">10%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-card">
+                    <h3>📅 Earnings Calendar</h3>
+                    <div style="margin-top: 1rem;">
+                        <div style="padding: 0.5rem 0; border-bottom: 1px solid #eee;">
+                            <strong>AAPL</strong> - Aug 5
+                        </div>
+                        <div style="padding: 0.5rem 0; border-bottom: 1px solid #eee;">
+                            <strong>MSFT</strong> - Aug 7
+                        </div>
+                        <div style="padding: 0.5rem 0;">
+                            <strong>GOOGL</strong> - Aug 10
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const response = await fetch('/api/news');
+                const data = await response.json();
+                if (data.success) {
+                    // News loading simulation
+                    console.log('News loaded successfully');
+                }
+            } catch (error) {
+                console.error('Error loading news:', error);
+            }
+        });
+    </script>
+</body>
+</html> 

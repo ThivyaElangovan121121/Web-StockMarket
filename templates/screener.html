@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Screener - Advanced Stock Market Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .screener-header {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .screener-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        
+        .screener-subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+        
+        .filters-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .filter-label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        
+        .filter-input {
+            padding: 0.75rem;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .filter-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .filter-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #e1e8ed;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+        
+        .results-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .results-title {
+            font-size: 1.5rem;
+            color: #333;
+        }
+        
+        .results-count {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .results-table th,
+        .results-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e1e8ed;
+        }
+        
+        .results-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+        }
+        
+        .results-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .stock-symbol {
+            font-weight: bold;
+            color: #667eea;
+            cursor: pointer;
+        }
+        
+        .stock-symbol:hover {
+            text-decoration: underline;
+        }
+        
+        .positive {
+            color: #27ae60;
+        }
+        
+        .negative {
+            color: #e74c3c;
+        }
+        
+        .sector-tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .error {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        
+        @media (max-width: 768px) {
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-actions {
+                flex-direction: column;
+            }
+            
+            .results-table {
+                font-size: 0.9rem;
+            }
+            
+            .results-table th,
+            .results-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">📈 Stock Market Pro</div>
+            <ul class="nav-links">
+                <li><a href="/">📊 Dashboard</a></li>
+                <li><a href="/screener" class="active">🔍 Screener</a></li>
+                <li><a href="/charts">📈 Charts</a></li>
+                <li><a href="/insights">🧠 AI Insights</a></li>
+                <li><a href="/news">📰 News</a></li>
+                <li><a href="/learning">🎓 Learning</a></li>
+                <li><a href="/alerts">🚨 Alerts</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Header -->
+        <div class="screener-header">
+            <h1 class="screener-title">🔍 Stock Screener</h1>
+            <p class="screener-subtitle">Filter and discover stocks based on your investment criteria</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-container">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Market Cap (Min)</label>
+                    <select class="filter-input" id="marketCapMin">
+                        <option value="">Any</option>
+                        <option value="1000000000">₹1,000 Cr+</option>
+                        <option value="10000000000">₹10,000 Cr+</option>
+                        <option value="50000000000">₹50,000 Cr+</option>
+                        <option value="100000000000">₹1,00,000 Cr+</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">P/E Ratio (Max)</label>
+                    <select class="filter-input" id="peRatioMax">
+                        <option value="">Any</option>
+                        <option value="15">15</option>
+                        <option value="20">20</option>
+                        <option value="25">25</option>
+                        <option value="30">30</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Sector</label>
+                    <select class="filter-input" id="sector">
+                        <option value="">All Sectors</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Banking">Banking</option>
+                        <option value="Energy">Energy</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="IT">IT Services</option>
+                        <option value="Auto">Automobile</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Price Range</label>
+                    <select class="filter-input" id="priceRange">
+                        <option value="">Any Price</option>
+                        <option value="0-100">₹0 - ₹100</option>
+                        <option value="100-500">₹100 - ₹500</option>
+                        <option value="500-1000">₹500 - ₹1,000</option>
+                        <option value="1000+">₹1,000+</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Volume (Min)</label>
+                    <select class="filter-input" id="volumeMin">
+                        <option value="">Any</option>
+                        <option value="100000">1 Lakh+</option>
+                        <option value="500000">5 Lakh+</option>
+                        <option value="1000000">10 Lakh+</option>
+                        <option value="5000000">50 Lakh+</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Performance</label>
+                    <select class="filter-input" id="performance">
+                        <option value="">Any</option>
+                        <option value="gainers">Top Gainers</option>
+                        <option value="losers">Top Losers</option>
+                        <option value="active">Most Active</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="filter-actions">
+                <button class="btn btn-primary" onclick="applyFilters()">🔍 Apply Filters</button>
+                <button class="btn btn-secondary" onclick="clearFilters()">🗑️ Clear All</button>
+                <button class="btn btn-secondary" onclick="saveScreener()">💾 Save Screener</button>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="results-container">
+            <div class="results-header">
+                <h2 class="results-title">📊 Screening Results</h2>
+                <span class="results-count" id="resultsCount">Loading...</span>
+            </div>
+            
+            <div id="loading" class="loading" style="display: none;">
+                🔄 Screening stocks...
+            </div>
+            
+            <div id="error" class="error" style="display: none;"></div>
+            
+            <div id="resultsTable" style="overflow-x: auto;">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Company</th>
+                            <th>Price (₹)</th>
+                            <th>Change %</th>
+                            <th>Volume</th>
+                            <th>Market Cap</th>
+                            <th>P/E Ratio</th>
+                            <th>Sector</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody">
+                        <!-- Results will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let screenerData = [];
+        let filteredData = [];
+
+        // Load screener data
+        async function loadScreenerData() {
+            showLoading();
+            
+            try {
+                const response = await fetch('/api/screener');
+                const data = await response.json();
+                
+                if (data.success) {
+                    screenerData = data.data;
+                    filteredData = [...screenerData];
+                    displayResults(filteredData);
+                } else {
+                    showError(data.error || 'Failed to load screener data');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Apply filters
+        function applyFilters() {
+            showLoading();
+            
+            setTimeout(() => {
+                filteredData = screenerData.filter(stock => {
+                    // Market Cap filter
+                    const marketCapMin = document.getElementById('marketCapMin').value;
+                    if (marketCapMin && stock.market_cap < parseInt(marketCapMin)) {
+                        return false;
+                    }
+                    
+                    // P/E Ratio filter
+                    const peRatioMax = document.getElementById('peRatioMax').value;
+                    if (peRatioMax && stock.pe_ratio > parseFloat(peRatioMax)) {
+                        return false;
+                    }
+                    
+                    // Sector filter
+                    const sector = document.getElementById('sector').value;
+                    if (sector && stock.sector !== sector) {
+                        return false;
+                    }
+                    
+                    // Volume filter
+                    const volumeMin = document.getElementById('volumeMin').value;
+                    if (volumeMin && stock.volume < parseInt(volumeMin)) {
+                        return false;
+                    }
+                    
+                    return true;
+                });
+                
+                displayResults(filteredData);
+                hideLoading();
+            }, 1000);
+        }
+
+        // Clear all filters
+        function clearFilters() {
+            document.getElementById('marketCapMin').value = '';
+            document.getElementById('peRatioMax').value = '';
+            document.getElementById('sector').value = '';
+            document.getElementById('priceRange').value = '';
+            document.getElementById('volumeMin').value = '';
+            document.getElementById('performance').value = '';
+            
+            filteredData = [...screenerData];
+            displayResults(filteredData);
+        }
+
+        // Display results
+        function displayResults(data) {
+            const resultsBody = document.getElementById('resultsBody');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            resultsCount.textContent = `${data.length} stocks found`;
+            resultsBody.innerHTML = '';
+            
+            data.forEach(stock => {
+                const changeClass = stock.change_percent >= 0 ? 'positive' : 'negative';
+                const changeIcon = stock.change_percent >= 0 ? '▲' : '▼';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <span class="stock-symbol" onclick="viewStock('${stock.symbol}')">${stock.symbol}</span>
+                    </td>
+                    <td>${stock.company}</td>
+                    <td>₹${stock.price.toLocaleString()}</td>
+                    <td class="${changeClass}">
+                        ${changeIcon} ${Math.abs(stock.change_percent).toFixed(2)}%
+                    </td>
+                    <td>${stock.volume.toLocaleString()}</td>
+                    <td>₹${(stock.market_cap / 10000000).toFixed(0)}Cr</td>
+                    <td>${stock.pe_ratio}</td>
+                    <td><span class="sector-tag">${stock.sector}</span></td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" 
+                                onclick="addToWatchlist('${stock.symbol}')">
+                            + Watch
+                        </button>
+                    </td>
+                `;
+                resultsBody.appendChild(row);
+            });
+        }
+
+        // Utility functions
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultsTable').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('resultsTable').style.display = 'block';
+        }
+
+        function showError(message) {
+            document.getElementById('error').textContent = message;
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('resultsTable').style.display = 'none';
+            hideLoading();
+        }
+
+        function viewStock(symbol) {
+            window.location.href = `/charts?symbol=${symbol}`;
+        }
+
+        function addToWatchlist(symbol) {
+            // Simulate adding to watchlist
+            alert(`${symbol} added to watchlist!`);
+        }
+
+        function saveScreener() {
+            // Simulate saving screener
+            alert('Screener criteria saved successfully!');
+        }
+
+        // Initialize screener
+        document.addEventListener('DOMContentLoaded', function() {
+            loadScreenerData();
+        });
+    </script>
+</body>
+</html> 

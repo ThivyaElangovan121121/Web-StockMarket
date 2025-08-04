@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Center - Advanced Stock Market Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; }
+        .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem 2rem; }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; }
+        .nav-brand { font-size: 1.5rem; font-weight: bold; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; }
+        .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .learning-header { background: white; border-radius: 12px; padding: 2rem; margin-bottom: 2rem; text-align: center; }
+        .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; margin-bottom: 2rem; }
+        .module-card { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); transition: transform 0.3s; }
+        .module-card:hover { transform: translateY(-5px); }
+        .module-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .module-title { font-size: 1.5rem; font-weight: bold; margin-bottom: 1rem; color: #333; }
+        .module-description { color: #666; margin-bottom: 1.5rem; line-height: 1.6; }
+        .lessons-list { list-style: none; margin-bottom: 1.5rem; }
+        .lessons-list li { padding: 0.5rem 0; color: #555; border-bottom: 1px solid #eee; }
+        .lessons-list li:last-child { border-bottom: none; }
+        .start-btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; }
+        .start-btn:hover { opacity: 0.9; }
+        .paper-trading { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; border-radius: 12px; padding: 2rem; text-align: center; margin-bottom: 2rem; }
+        .paper-trading h2 { margin-bottom: 1rem; }
+        .paper-trading p { margin-bottom: 1.5rem; opacity: 0.9; }
+        .demo-btn { background: white; color: #27ae60; border: none; padding: 1rem 2rem; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .glossary { background: white; border-radius: 12px; padding: 2rem; }
+        .glossary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+        .glossary-item { padding: 1rem; background: #f8f9fa; border-radius: 8px; }
+        .glossary-term { font-weight: bold; color: #333; margin-bottom: 0.5rem; }
+        .glossary-definition { color: #666; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">📈 Stock Market Pro</div>
+            <ul class="nav-links">
+                <li><a href="/">📊 Dashboard</a></li>
+                <li><a href="/screener">🔍 Screener</a></li>
+                <li><a href="/charts">📈 Charts</a></li>
+                <li><a href="/insights">🧠 AI Insights</a></li>
+                <li><a href="/news">📰 News</a></li>
+                <li><a href="/learning" class="active">🎓 Learning</a></li>
+                <li><a href="/alerts">🚨 Alerts</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="learning-header">
+            <h1>🎓 Learning Center</h1>
+            <p>Master the art of investing with our comprehensive tutorials and resources</p>
+        </div>
+
+        <div class="paper-trading">
+            <h2>🎮 Paper Trading Simulator</h2>
+            <p>Practice trading with virtual money before risking real capital</p>
+            <button class="demo-btn" onclick="startPaperTrading()">Start Demo Trading</button>
+        </div>
+
+        <div class="modules-grid" id="modulesGrid">
+            <div class="module-card">
+                <div class="module-icon">📚</div>
+                <div class="module-title">Stock Market Basics</div>
+                <div class="module-description">Learn fundamental concepts of stock investing and how markets work</div>
+                <ul class="lessons-list">
+                    <li>• What are Stocks?</li>
+                    <li>• How Stock Markets Work</li>
+                    <li>• Types of Orders</li>
+                    <li>• Market Hours & Sessions</li>
+                </ul>
+                <button class="start-btn" onclick="startModule('basics')">Start Learning</button>
+            </div>
+
+            <div class="module-card">
+                <div class="module-icon">📊</div>
+                <div class="module-title">Technical Analysis</div>
+                <div class="module-description">Master chart patterns, indicators, and technical trading strategies</div>
+                <ul class="lessons-list">
+                    <li>• Candlestick Patterns</li>
+                    <li>• Support & Resistance</li>
+                    <li>• Trend Analysis</li>
+                    <li>• Volume Analysis</li>
+                </ul>
+                <button class="start-btn" onclick="startModule('technical')">Start Learning</button>
+            </div>
+
+            <div class="module-card">
+                <div class="module-icon">💼</div>
+                <div class="module-title">Fundamental Analysis</div>
+                <div class="module-description">Evaluate company financials and determine intrinsic value</div>
+                <ul class="lessons-list">
+                    <li>• Financial Statements</li>
+                    <li>• Ratios Analysis</li>
+                    <li>• Sector Analysis</li>
+                    <li>• Economic Indicators</li>
+                </ul>
+                <button class="start-btn" onclick="startModule('fundamental')">Start Learning</button>
+            </div>
+
+            <div class="module-card">
+                <div class="module-icon">⚠️</div>
+                <div class="module-title">Risk Management</div>
+                <div class="module-description">Learn to protect your capital and manage investment risks</div>
+                <ul class="lessons-list">
+                    <li>• Position Sizing</li>
+                    <li>• Stop Loss Strategies</li>
+                    <li>• Portfolio Diversification</li>
+                    <li>• Risk Assessment</li>
+                </ul>
+                <button class="start-btn" onclick="startModule('risk')">Start Learning</button>
+            </div>
+
+            <div class="module-card">
+                <div class="module-icon">🌍</div>
+                <div class="module-title">Global Markets</div>
+                <div class="module-description">Understanding international markets and currency impacts</div>
+                <ul class="lessons-list">
+                    <li>• International Exchanges</li>
+                    <li>• Currency Effects</li>
+                    <li>• Market Correlations</li>
+                    <li>• Time Zone Trading</li>
+                </ul>
+                <button class="start-btn" onclick="startModule('global')">Start Learning</button>
+            </div>
+
+            <div class="module-card">
+                <div class="module-icon">🤖</div>
+                <div class="module-title">AI & Algorithms</div>
+                <div class="module-description">Modern trading technologies and algorithmic strategies</div>
+                <ul class="lessons-list">
+                    <li>• Algorithmic Trading</li>
+                    <li>• AI in Finance</li>
+                    <li>• Quantitative Analysis</li>
+                    <li>• Automated Strategies</li>
+                </ul>
+                <button class="start-btn" onclick="startModule('ai')">Start Learning</button>
+            </div>
+        </div>
+
+        <div class="glossary">
+            <h2 style="margin-bottom: 1.5rem;">📖 Financial Glossary</h2>
+            <div class="glossary-grid">
+                <div class="glossary-item">
+                    <div class="glossary-term">Bull Market</div>
+                    <div class="glossary-definition">A period of rising stock prices and investor optimism</div>
+                </div>
+                <div class="glossary-item">
+                    <div class="glossary-term">Bear Market</div>
+                    <div class="glossary-definition">A period of declining stock prices, typically 20% or more</div>
+                </div>
+                <div class="glossary-item">
+                    <div class="glossary-term">P/E Ratio</div>
+                    <div class="glossary-definition">Price-to-Earnings ratio, measures stock valuation</div>
+                </div>
+                <div class="glossary-item">
+                    <div class="glossary-term">Dividend</div>
+                    <div class="glossary-definition">Payment made by companies to shareholders</div>
+                </div>
+                <div class="glossary-item">
+                    <div class="glossary-term">Market Cap</div>
+                    <div class="glossary-definition">Total value of a company's shares in the market</div>
+                </div>
+                <div class="glossary-item">
+                    <div class="glossary-term">Volatility</div>
+                    <div class="glossary-definition">Measure of price fluctuation over time</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function startModule(moduleType) {
+            alert(`Starting ${moduleType} module! This would open the interactive learning content.`);
+        }
+
+        function startPaperTrading() {
+            alert('Paper Trading Simulator launching! This would open a virtual trading interface with $100,000 demo money.');
+        }
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const response = await fetch('/api/learning');
+                const data = await response.json();
+                if (data.success) {
+                    console.log('Learning modules loaded successfully');
+                }
+            } catch (error) {
+                console.error('Error loading learning content:', error);
+            }
+        });
+    </script>
+</body>
+</html> 

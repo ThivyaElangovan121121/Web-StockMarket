@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Stock Price Monitor - USD & INR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .market-info {
+            background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid #b3d9ff;
+        }
+        
+        .market-info h3 {
+            color: #2c5aa0;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .markets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            font-size: 0.9em;
+        }
+        
+        .market-item {
+            background: white;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .market-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 3px;
+        }
+        
+        .market-examples {
+            color: #666;
+            font-size: 0.85em;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .quick-picks {
+            margin-bottom: 20px;
+        }
+        
+        .quick-picks h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+        
+        .quick-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .quick-btn {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            color: #495057;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-btn:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+        }
+        
+        .quick-btn.indian {
+            border-color: #ff9500;
+            color: #ff9500;
+        }
+        
+        .quick-btn.indian:hover {
+            background: #fff3e0;
+        }
+        
+        .quick-btn.us {
+            border-color: #007bff;
+            color: #007bff;
+        }
+        
+        .quick-btn.us:hover {
+            background: #e3f2fd;
+        }
+        
+        .quick-btn.global {
+            border-color: #28a745;
+            color: #28a745;
+        }
+        
+        .quick-btn.global:hover {
+            background: #e8f5e8;
+        }
+        
+        .stock-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .stock-symbol {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stock-meta {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .price-container {
+            text-align: right;
+        }
+        
+        .price-dual {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .price-usd {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+        
+        .price-inr {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #e67e22;
+        }
+        
+        .change-dual {
+            font-size: 1em;
+            margin-top: 5px;
+        }
+        
+        .change-usd {
+            display: block;
+            margin-bottom: 3px;
+        }
+        
+        .change-inr {
+            display: block;
+            font-size: 0.9em;
+        }
+        
+        .positive { color: #27ae60; }
+        .negative { color: #e74c3c; }
+        
+        .stock-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .detail-item {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .detail-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .detail-value-dual {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        
+        .detail-value-usd {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .detail-value-inr {
+            font-size: 0.95em;
+            font-weight: bold;
+            color: #e67e22;
+        }
+        
+        .detail-value {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .error {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .auto-refresh {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .auto-refresh label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #666;
+        }
+        
+        .exchange-rate {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+        
+        .market-badges {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+        
+        .market-badge {
+            background: #e9ecef;
+            color: #495057;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: bold;
+        }
+        
+        .market-badge.indian {
+            background: #fff3e0;
+            color: #ff9500;
+        }
+        
+        .market-badge.us {
+            background: #e3f2fd;
+            color: #007bff;
+        }
+        
+        .market-badge.global {
+            background: #e8f5e8;
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Global Stock Monitor</h1>
+            <p>Live prices from worldwide markets in USD & INR</p>
+        </div>
+        
+        <div class="market-info">
+            <h3>🌐 Supported Markets</h3>
+            <div class="markets-grid">
+                <div class="market-item">
+                    <div class="market-title">🇮🇳 Indian Markets</div>
+                    <div class="market-examples">NSE (.NS), BSE (.BO)</div>
+                </div>
+                <div class="market-item">
+                    <div class="market-title">🇺🇸 US Markets</div>
+                    <div class="market-examples">NASDAQ, NYSE</div>
+                </div>
+                <div class="market-item">
+                    <div class="market-title">🇪🇺 European</div>
+                    <div class="market-examples">London (.L), Paris (.PA)</div>
+                </div>
+                <div class="market-item">
+                    <div class="market-title">🌏 Asian Markets</div>
+                    <div class="market-examples">Tokyo (.T), Hong Kong (.HK)</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <input type="text" id="stockSymbol" placeholder="Enter symbol (e.g., AAPL, RELIANCE.NS, TCS.NS)" value="CTS">
+                <button class="btn" onclick="fetchStockData()">Get Price</button>
+            </div>
+            
+            <div class="quick-picks">
+                <h4>📈 Quick Picks:</h4>
+                <div class="quick-buttons">
+                    <button class="quick-btn indian" onclick="setSymbol('RELIANCE.NS')">RELIANCE.NS</button>
+                    <button class="quick-btn indian" onclick="setSymbol('TCS.NS')">TCS.NS</button>
+                    <button class="quick-btn indian" onclick="setSymbol('HDFCBANK.NS')">HDFCBANK.NS</button>
+                    <button class="quick-btn indian" onclick="setSymbol('ITC.NS')">ITC.NS</button>
+                    <button class="quick-btn us" onclick="setSymbol('AAPL')">AAPL</button>
+                    <button class="quick-btn us" onclick="setSymbol('MSFT')">MSFT</button>
+                    <button class="quick-btn us" onclick="setSymbol('GOOGL')">GOOGL</button>
+                    <button class="quick-btn us" onclick="setSymbol('TSLA')">TSLA</button>
+                    <button class="quick-btn global" onclick="setSymbol('ASML.AS')">ASML.AS</button>
+                    <button class="quick-btn global" onclick="setSymbol('7203.T')">Toyota.T</button>
+                </div>
+            </div>
+            
+            <div class="auto-refresh">
+                <label>
+                    <input type="checkbox" id="autoRefresh" onchange="toggleAutoRefresh()">
+                    Auto-refresh every 30 seconds
+                </label>
+            </div>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            🔄 Loading stock data...
+        </div>
+        
+        <div id="error" class="error" style="display: none;"></div>
+        
+        <div id="stockCard" class="stock-card">
+            <div class="stock-header">
+                <div>
+                    <div class="stock-symbol" id="symbol"></div>
+                    <div id="companyName" style="color: #666; margin-top: 5px;"></div>
+                    <div class="stock-meta">
+                        <span id="exchangeName"></span> • <span id="currency"></span> • <span id="marketState"></span>
+                    </div>
+                    <div class="market-badges" id="marketBadges"></div>
+                </div>
+                <div class="price-container">
+                    <div class="price-dual">
+                        <div class="price-usd" id="priceUSD"></div>
+                        <div class="price-inr" id="priceINR"></div>
+                    </div>
+                    <div class="change-dual" id="changeDual"></div>
+                </div>
+            </div>
+            
+            <div class="stock-details">
+                <div class="detail-item">
+                    <div class="detail-label">Previous Close</div>
+                    <div class="detail-value-dual">
+                        <div class="detail-value-usd" id="prevCloseUSD"></div>
+                        <div class="detail-value-inr" id="prevCloseINR"></div>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Open</div>
+                    <div class="detail-value-dual">
+                        <div class="detail-value-usd" id="openUSD"></div>
+                        <div class="detail-value-inr" id="openINR"></div>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">High</div>
+                    <div class="detail-value-dual">
+                        <div class="detail-value-usd" id="highUSD"></div>
+                        <div class="detail-value-inr" id="highINR"></div>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Low</div>
+                    <div class="detail-value-dual">
+                        <div class="detail-value-usd" id="lowUSD"></div>
+                        <div class="detail-value-inr" id="lowINR"></div>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Volume</div>
+                    <div class="detail-value" id="volume"></div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Last Updated</div>
+                    <div class="detail-value" id="timestamp"></div>
+                </div>
+            </div>
+            
+            <div class="exchange-rate" id="exchangeRate" style="display: none;">
+                💱 Exchange Rate: 1 USD = <span id="exchangeRateValue"></span> INR
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let autoRefreshInterval;
+        
+        function setSymbol(symbol) {
+            document.getElementById('stockSymbol').value = symbol;
+            fetchStockData();
+        }
+        
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('stockCard').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+        
+        function showError(message) {
+            document.getElementById('error').textContent = message;
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('stockCard').style.display = 'none';
+            hideLoading();
+        }
+        
+        function formatNumber(num) {
+            return new Intl.NumberFormat().format(num);
+        }
+        
+        function formatCurrency(num, currency = 'USD') {
+            if (currency === 'INR') {
+                return new Intl.NumberFormat('en-IN', {
+                    style: 'currency',
+                    currency: 'INR'
+                }).format(num);
+            } else {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD'
+                }).format(num);
+            }
+        }
+        
+        function getMarketBadge(symbol, currency) {
+            let badges = [];
+            
+            if (symbol.includes('.NS') || symbol.includes('.BO')) {
+                badges.push('<span class="market-badge indian">🇮🇳 Indian</span>');
+            }
+            if (currency === 'INR') {
+                badges.push('<span class="market-badge indian">INR</span>');
+            }
+            if (!symbol.includes('.') && currency === 'USD') {
+                badges.push('<span class="market-badge us">🇺🇸 US</span>');
+            }
+            if (symbol.includes('.L') || symbol.includes('.PA') || symbol.includes('.AS')) {
+                badges.push('<span class="market-badge global">🇪🇺 European</span>');
+            }
+            if (symbol.includes('.T') || symbol.includes('.HK') || symbol.includes('.SS')) {
+                badges.push('<span class="market-badge global">🌏 Asian</span>');
+            }
+            
+            return badges.join('');
+        }
+        
+        function fetchStockData() {
+            const symbol = document.getElementById('stockSymbol').value.trim().toUpperCase();
+            
+            if (!symbol) {
+                showError('Please enter a stock symbol');
+                return;
+            }
+            
+            showLoading();
+            
+            fetch(`/api/stock/${symbol}`)
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    
+                    if (data.success) {
+                        displayStockData(data.data);
+                    } else {
+                        showError(data.error || 'Failed to fetch stock data');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    showError('Network error: ' + error.message);
+                });
+        }
+        
+        function displayStockData(data) {
+            document.getElementById('symbol').textContent = data.symbol;
+            document.getElementById('companyName').textContent = data.company_name;
+            
+            // Display exchange and market info
+            document.getElementById('exchangeName').textContent = data.exchange_name || 'Unknown Exchange';
+            document.getElementById('currency').textContent = data.currency || 'USD';
+            document.getElementById('marketState').textContent = data.market_state || 'Unknown';
+            
+            // Display market badges
+            document.getElementById('marketBadges').innerHTML = getMarketBadge(data.symbol, data.currency);
+            
+            // Display dual currency prices
+            document.getElementById('priceUSD').textContent = formatCurrency(data.current_price_usd, 'USD');
+            document.getElementById('priceINR').textContent = formatCurrency(data.current_price_inr, 'INR');
+            
+            // Display dual currency changes
+            if (data.change_usd !== undefined && data.change_percent !== undefined) {
+                const changeDualElement = document.getElementById('changeDual');
+                const changeClassUSD = data.change_usd >= 0 ? 'positive' : 'negative';
+                const changeClassINR = data.change_inr >= 0 ? 'positive' : 'negative';
+                const changeIconUSD = data.change_usd >= 0 ? '▲' : '▼';
+                const changeIconINR = data.change_inr >= 0 ? '▲' : '▼';
+                
+                changeDualElement.innerHTML = `
+                    <span class="change-usd ${changeClassUSD}">
+                        ${changeIconUSD} ${formatCurrency(Math.abs(data.change_usd), 'USD')} (${Math.abs(data.change_percent).toFixed(2)}%)
+                    </span>
+                    <span class="change-inr ${changeClassINR}">
+                        ${changeIconINR} ${formatCurrency(Math.abs(data.change_inr), 'INR')}
+                    </span>
+                `;
+            }
+            
+            // Display dual currency details
+            document.getElementById('prevCloseUSD').textContent = formatCurrency(data.previous_close_usd, 'USD');
+            document.getElementById('prevCloseINR').textContent = formatCurrency(data.previous_close_inr, 'INR');
+            
+            document.getElementById('openUSD').textContent = formatCurrency(data.open_price_usd, 'USD');
+            document.getElementById('openINR').textContent = formatCurrency(data.open_price_inr, 'INR');
+            
+            document.getElementById('highUSD').textContent = formatCurrency(data.high_usd, 'USD');
+            document.getElementById('highINR').textContent = formatCurrency(data.high_inr, 'INR');
+            
+            document.getElementById('lowUSD').textContent = formatCurrency(data.low_usd, 'USD');
+            document.getElementById('lowINR').textContent = formatCurrency(data.low_inr, 'INR');
+            
+            document.getElementById('volume').textContent = formatNumber(data.volume);
+            document.getElementById('timestamp').textContent = data.timestamp;
+            
+            // Show exchange rate if available
+            if (data.exchange_rate) {
+                document.getElementById('exchangeRateValue').textContent = data.exchange_rate.toFixed(2);
+                document.getElementById('exchangeRate').style.display = 'block';
+            }
+            
+            document.getElementById('stockCard').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+        }
+        
+        function toggleAutoRefresh() {
+            const checkbox = document.getElementById('autoRefresh');
+            
+            if (checkbox.checked) {
+                autoRefreshInterval = setInterval(fetchStockData, 30000);
+            } else {
+                if (autoRefreshInterval) {
+                    clearInterval(autoRefreshInterval);
+                }
+            }
+        }
+        
+        // Allow Enter key to trigger search
+        document.getElementById('stockSymbol').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                fetchStockData();
+            }
+        });
+        
+        // Load CTS data on page load
+        window.onload = function() {
+            fetchStockData();
+        };
+    </script>
+</body>
+</html> 
