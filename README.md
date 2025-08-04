@@ -1,4 +1,4 @@
-# CTS Stock Price Monitor
+# Stock Price Monitor
 
 A Python application to fetch and monitor live stock prices for CTS (or any stock symbol) using Yahoo Finance data.
 
